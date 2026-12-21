@@ -666,7 +666,7 @@ function buildMap(){
 }
 /* ============ SCENES ============ */
 const S={};let scene=null,sceneName='';
-function setScene(n,a){if(n==='title'&&BGM.el&&!BGM.gameBad&&BGM.src!==CFG.music){bgmSrc(CFG.music,0);if(BGM.ok)bgmPlay();}scene=S[n];sceneName=n;st=0;parts=[];scene.enter&&scene.enter(a||{});}
+function setScene(n,a){if(n==='title'&&BGM.el&&sceneName==='night'){if(!BGM.gameBad&&BGM.src!==CFG.music)bgmSrc(CFG.music,0);else bgmSrc(BGM.src,0);if(BGM.ok)bgmPlay();}scene=S[n];sceneName=n;st=0;parts=[];scene.enter&&scene.enter(a||{});}
 let trans=null;
 function go(n,a){if(trans)return;trans={t:0,ph:0,n,a};}
 function updTrans(dt){if(!trans)return;trans.t+=dt;if(trans.ph===0&&trans.t>=.35){setScene(trans.n,trans.a);trans.ph=1;trans.t=0;}else if(trans.ph===1&&trans.t>=.35)trans=null;}
@@ -1612,12 +1612,12 @@ S.night={
   update(dt){
     const t=this.t+=dt;
     // music box fallback when the song is unavailable
-    const box=this.ph==='credits'&&!BGM.ok;if(box)this.mt-=dt;if(box&&this.mt<=0){const[n,d]=SILENT[this.mi%SILENT.length];this.mi++;const dur=+d*.21;this.mt=dur;tone(nf(n),Math.min(.9,dur+.1),'triangle',.045);tone(nf(n)/2,Math.min(.9,dur+.1),'sine',.03);if(this.mi%SILENT.length===0)this.mt+=.6;}
+    const box=false;if(box&&this.mt<=0){const[n,d]=SILENT[this.mi%SILENT.length];this.mi++;const dur=+d*.21;this.mt=dur;tone(nf(n),Math.min(.9,dur+.1),'triangle',.045);tone(nf(n)/2,Math.min(.9,dur+.1),'sine',.03);if(this.mi%SILENT.length===0)this.mt+=.6;}
     for(const g of NGIRLS)if(t>g.t+(g.id==='fire'?0:1.1))this.once(g.id,()=>{SFX.blip();if(g.id==='fire'){SFX.sizzle();for(let i=0;i<16;i++)addP({x:90+rnd(-14,14),y:NFLOOR-rnd(0,20),vx:rnd(-20,20),vy:rnd(-60,-20),life:.8,size:2,col:pick(['#ffd34d','#ff6b3a','#e4343f']),fade:true});}});
     if(t>10.4)this.once('merge',()=>{SFX.reveal();for(let i=0;i<30;i++){const a=i/30*Math.PI*2;addP({x:90,y:NFLOOR-46,vx:Math.cos(a)*rnd(30,70),vy:Math.sin(a)*rnd(30,70),drag:.93,life:1,size:2,col:pick(['#fff','#ffd34d','#ff9ec2']),fade:true});}});
     if(t>16.9)this.once('gift',()=>{SFX.ding();for(let i=0;i<8;i++)addP({kind:'heart',x:90+rnd(-20,20),y:NFLOOR-60,vx:rnd(-12,12),vy:rnd(-40,-20),life:1.6,fade:true});});
     if(t>25.8)this.once('close',()=>{for(let i=0;i<6;i++)addP({kind:'heart',x:90+rnd(-10,10),y:NFLOOR-70,vx:rnd(-10,10),vy:rnd(-35,-18),life:1.8,fade:true});});
-    if(t>NCRED&&this.ph==='cine'){this.ph='credits';parts=[];if(BGM.el){bgmSrc(CFG.creditsMusic,CFG.musicCredits);bgmPlay();}BGM.want=1;}
+    if(t>NCRED&&this.ph==='cine'){this.ph='credits';parts=[];BGM.want=0;}
     if(this.ph==='credits'){if(this.sc<this.scMax)this.sc=Math.min(this.scMax,this.sc+dt*(ptr.down?330:54));else this.endT+=dt;return;}
     if(t>14.5){this.lanT-=dt;if(this.lanT<=0&&this.lan.length<16){this.lanT=rnd(.3,.8);this.lan.push({x:rnd(-OX+8,CW+OX-8),y:210,sp:rnd(7,13),ph:rnd(0,6)});}}
     for(const l of this.lan){l.y-=l.sp*dt;l.x+=Math.sin(T_*.8+l.ph)*4*dt;}this.lan=this.lan.filter(l=>l.y>-10);
