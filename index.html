@@ -1627,11 +1627,9 @@ S.night={
     if(t>11&&t<18){this.puff-=dt;if(this.puff<=0){this.puff=1.3;for(let i=0;i<3;i++)addP({x:ex+9,y:NFLOOR-70,vx:rnd(4,10),vy:rnd(-8,-3),life:1.1,size:2,col:'#e9f0ff',fade:true});}}
     // Boi arrives out of breath
     if(t>20.2&&t<23){this.puff-=dt;if(this.puff<=0){this.puff=.45;addP({x:bx+rnd(-8,8),y:NFLOOR-84,vx:rnd(-6,6),vy:rnd(10,20),g:30,life:.6,size:2,col:'#7ad0ff',fade:true});}}
-    if(t>28.9)this.once('gift',()=>{SFX.ding();for(let i=0;i<8;i++)addP({kind:'heart',x:ex+rnd(-20,20),y:NFLOOR-60,vx:rnd(-12,12),vy:rnd(-40,-20),life:1.6,fade:true});});
-    if(t>32.5)this.once('nuts',()=>{SFX.ding();for(let i=0;i<5;i++)addP({kind:'heart',x:bx+rnd(-14,14),y:NFLOOR-64,vx:rnd(-10,10),vy:rnd(-36,-18),life:1.4,fade:true});});
+    if(t>28.9)this.once('gift',()=>SFX.ding());
+    if(t>32.5)this.once('nuts',()=>SFX.ding());
     if(t>32.5&&t<40&&Math.random()<dt*5)addP({x:bx-16+rnd(-2,2),y:NFLOOR-44,vx:rnd(-3,3),vy:rnd(-14,-8),life:1,size:2,col:'#d8dcf0',fade:true});
-    if(t>47.8)this.once('close',()=>{for(let i=0;i<6;i++)addP({kind:'heart',x:90+rnd(-10,10),y:NFLOOR-70,vx:rnd(-10,10),vy:rnd(-35,-18),life:1.8,fade:true});});
-    if(t>GAGOK)this.once('loopy',()=>{const{lx,fy}=gagPos();for(let i=0;i<5;i++)addP({kind:'heart',x:lx+rnd(-6,6),y:fy-22,vx:rnd(-8,8),vy:rnd(-30,-15),life:1.3,fade:true});});
     if(t>NFADE+1.4&&this.ph==='cine')BGM.want=0;
     if(t>NCRED&&this.ph==='cine'){this.ph='credits';parts=[];if(BGM.el){bgmSrc(CFG.creditsMusic,CFG.musicCredits);bgmPlay();}BGM.want=1;}
     if(this.ph==='credits'){if(this.sc<this.scMax)this.sc=Math.min(this.scMax,this.sc+dt*(ptr.down?330:54));else this.endT+=dt;return;}
