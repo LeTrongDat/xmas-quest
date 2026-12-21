@@ -460,7 +460,7 @@ function bgmLoad(){if(BGM.el)return;try{BGM.el=new Audio();BGM.el.loop=true;BGM.
 function bgmSrc(src,at){if(!BGM.el)return;if(BGM.src!==src){BGM.src=src;BGM.el.src=src;}if(at!=null){const seek=()=>{try{BGM.el.currentTime=at;}catch(_){}};if(BGM.el.readyState>=1)seek();else BGM.el.addEventListener('loadedmetadata',seek,{once:true});}}
 function bgmPlay(){bgmLoad();if(!BGM.el){BGM.ok=false;return;}if(BGM.ok&&!BGM.el.paused)return;BGM.ok=true;BGM.want=1;BGM.el.muted=!AU.on;const s0=BGM.src,p=BGM.el.play();if(p&&p.catch)p.catch(()=>{if(BGM.src===s0&&BGM.el.paused)BGM.ok=false;});}
 function bgmStop(){BGM.want=0;}
-function updBgm(dt){if(!BGM.el)return;BGM.el.muted=!AU.on;const tgt=BGM.want*CFG.musicVol*(sceneName==='night'?(S.night.ph==='credits'?1:.85):sceneName==='game'||sceneName==='stop'?.28:.45);BGM.v=clamp(BGM.v+clamp(tgt-BGM.v,-dt*.6,dt*.5),0,1);BGM.el.volume=BGM.v;if(BGM.v<=0&&BGM.want===0&&!BGM.el.paused)BGM.el.pause();}
+function updBgm(dt){if(!BGM.el)return;BGM.el.muted=!AU.on;const tgt=BGM.want*CFG.musicVol*(sceneName==='night'?(S.night.ph==='credits'?1:.68):sceneName==='game'||sceneName==='stop'?.28:.45);BGM.v=clamp(BGM.v+clamp(tgt-BGM.v,-dt*.6,dt*.5),0,1);BGM.el.volume=BGM.v;if(BGM.v<=0&&BGM.want===0&&!BGM.el.paused)BGM.el.pause();}
 function auInit(){
   if(AU.ctx)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
   try{AU.ctx=new C();}catch(e){return;}
@@ -1523,12 +1523,12 @@ S.end={
 /* --- CHRISTMAS NIGHT: cinematic invitation after the final Em --- */
 const NCAP=[[0,'Hà Nội, những ngày Giáng Sinh...'],[3.6,'']];
 /* NOPEN: letterbox opens + fireworks start; NFIN: finale; NFADE→NCRED: fade to the credits */
-const NOPEN=36,NFIN=48.4,NFADE=54.6,NCRED=56.1,NFLOOR=292;
-const NLINES=[[12,14.6,'em','Anh ấy đâu rồi nhỉ...'],[15.2,17.6,'em','Hẹn 7 giờ mà trễ rồi nè...'],
-  [20.4,22.8,'boi','Xin lỗi em! Kẹt xe quá...'],[23.2,25.6,'em','Hừm. Lần sau trễ là xong đó nha!'],
-  [26,28.2,'boi','Có quà chuộc lỗi nè!'],[29.6,31.8,'em','Em cũng có quà cho anh~'],[33,35.4,'boi','Hạt dẻ nướng! Còn nóng hổi luôn.'],
+const NOPEN=36,NFIN=48.4,NFADE=54.6,NCRED=58,NFLOOR=292;
+const NLINES=[[12,14.6,'em','Anh ấy đâu rồi nhỉ...'],[15.2,17.6,'em','Hẹn 7 giờ mà trễ rồi...'],
+  [20.4,22.8,'boi','Xin lỗi em! Kẹt xe quá...'],[23.2,25.6,'em','Hừm. Lần sau đừng trễ nữa.'],
+  [26,28.2,'boi','Anh có quà chuộc lỗi.'],[29.6,31.8,'em','Em cũng có quà cho anh.'],[33,35.4,'boi','Hạt dẻ nướng! Còn nóng.'],
   [37,39.4,'em','Đẹp quá...'],[40,43,'boi','Merry Christmas!'],[43.2,46.4,'em','Merry Christmas!']];
-const NGIRLS=[{id:'hungry',x:24,from:-40,t:3.8,line:'Đói quá~'},{id:'study',x:56,from:-40,t:4.7,line:'Chấm bài đã...'},{id:'chill',x:124,from:CW+40,t:6.4,line:'Chill thôi~'},{id:'workout',x:156,from:CW+40,t:7.3,line:'Thêm rep nữa!'},{id:'fire',x:90,t:8.3,line:'Hừm.'}];
+const NGIRLS=[{id:'hungry',x:24,from:-40,t:3.8,line:'Đói quá...'},{id:'study',x:56,from:-40,t:4.7,line:'Chấm bài đã...'},{id:'chill',x:124,from:CW+40,t:6.4,line:'Chill thôi.'},{id:'workout',x:156,from:CW+40,t:7.3,line:'Thêm rep nữa!'},{id:'fire',x:90,t:8.3,line:'Hừm.'}];
 const SILENT='G4:3 A4:1 G4:2 E4:6 G4:3 A4:1 G4:2 E4:6 D5:4 D5:2 B4:6 C5:4 C5:2 G4:6 A4:4 A4:2 C5:3 B4:1 A4:2 G4:3 A4:1 G4:2 E4:6'.split(' ').map(x=>x.split(':'));
 /* end credits: sections laid out in two columns; THE END fades in alone afterwards */
 function creditList(){const me=CFG.credit,P2=(a,b)=>['pair',a,b],L=[['gap',10],
@@ -1632,7 +1632,7 @@ S.night={
     if(t>32.5&&t<40&&Math.random()<dt*5)addP({x:bx-16+rnd(-2,2),y:NFLOOR-44,vx:rnd(-3,3),vy:rnd(-14,-8),life:1,size:2,col:'#d8dcf0',fade:true});
     if(t>47.8)this.once('close',()=>{for(let i=0;i<6;i++)addP({kind:'heart',x:90+rnd(-10,10),y:NFLOOR-70,vx:rnd(-10,10),vy:rnd(-35,-18),life:1.8,fade:true});});
     if(t>GAGOK)this.once('loopy',()=>{const{lx,fy}=gagPos();for(let i=0;i<5;i++)addP({kind:'heart',x:lx+rnd(-6,6),y:fy-22,vx:rnd(-8,8),vy:rnd(-30,-15),life:1.3,fade:true});});
-    if(t>NFADE+.4&&this.ph==='cine')BGM.want=0;
+    if(t>NFADE+1.4&&this.ph==='cine')BGM.want=0;
     if(t>NCRED&&this.ph==='cine'){this.ph='credits';parts=[];if(BGM.el){bgmSrc(CFG.creditsMusic,CFG.musicCredits);bgmPlay();}BGM.want=1;}
     if(this.ph==='credits'){if(this.sc<this.scMax)this.sc=Math.min(this.scMax,this.sc+dt*(ptr.down?330:54));else this.endT+=dt;return;}
     if(t>34){this.lanT-=dt;if(this.lanT<=0&&this.lan.length<16){this.lanT=rnd(.3,.8);this.lan.push({x:rnd(-OX+8,CW+OX-8),y:210,sp:rnd(7,13),ph:rnd(0,6)});}}
@@ -1648,7 +1648,7 @@ S.night={
   draw(){
     const t=this.t;
     if(this.ph==='credits'){R(-OX,0,W,H,'#05040e');drawSnow(.35);drawCredits(this.cred,this.sc);
-      if(t<NCRED+.8){ctx.globalAlpha=1-(t-NCRED)/.8;R(-OX,0,W,H,'#000');ctx.globalAlpha=1;}
+      if(t<NCRED+1.6){ctx.globalAlpha=1-(t-NCRED)/1.6;R(-OX,0,W,H,'#000');ctx.globalAlpha=1;}
       if(this.endT>3){ctx.globalAlpha=.45+.3*Math.sin(T_*3);T('chạm để chơi lại',CW/2,H-22,12,'#8a84a0');ctx.globalAlpha=1;}
       return;}
     ctx.drawImage(BG.night,-OX,0);drawNightDyn();
