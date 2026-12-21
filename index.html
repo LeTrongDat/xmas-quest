@@ -1598,11 +1598,11 @@ S.end={
 /* --- CHRISTMAS NIGHT: cinematic invitation after the final Em --- */
 const NCAP=[[0,'Hà Nội, những ngày Giáng Sinh...'],[3.6,'']];
 /* NOPEN: letterbox opens + fireworks start; NFIN: finale; NFADE→NCRED: fade to the credits */
-const NOPEN=36,NFIN=48.4,NSIT=48.2,NFADE=58.6,NCRED=62,NFLOOR=292;
+const NOPEN=36,NFIN=48.4,NSIT=48.2,NFADE=61,NCRED=64.4,NFLOOR=292;
 const NLINES=[[12,14.6,'em','Anh ấy đâu rồi nhỉ...'],[15.2,17.6,'em','Hẹn 7 giờ mà trễ rồi...'],
   [20.4,22.8,'boi','Xin lỗi em! Kẹt xe quá...'],[23.2,25.6,'em','Hừm. Lần sau đừng trễ nữa.'],
   [26,28.2,'boi','Anh có quà chuộc lỗi.'],[29.6,31.8,'em','Em cũng có quà cho anh.'],[33,35.4,'boi','Hạt dẻ nướng! Còn nóng.'],
-  [37,39.4,'em','Đẹp quá...'],[40,43,'boi','Merry Christmas!'],[43.2,46.4,'em','Merry Christmas!']];
+  [37,39.4,'em','Đẹp quá...'],[48.8,51.4,'boi','Có đứa bị bắt xe kìa em.'],[40,43,'boi','Merry Christmas!'],[43.2,46.4,'em','Merry Christmas!']];
 const NGIRLS=[{id:'hungry',x:24,from:-40,t:3.8,line:'Đói quá...'},{id:'study',x:56,from:-40,t:4.7,line:'Chấm bài đã...'},{id:'chill',x:124,from:CW+40,t:6.4,line:'Chill thôi.'},{id:'workout',x:156,from:CW+40,t:7.3,line:'Thêm rep nữa!'},{id:'fire',x:90,t:8.3,line:'Hừm.'}];
 const SILENT='G4:3 A4:1 G4:2 E4:6 G4:3 A4:1 G4:2 E4:6 D5:4 D5:2 B4:6 C5:4 C5:2 G4:6 A4:4 A4:2 C5:3 B4:1 A4:2 G4:3 A4:1 G4:2 E4:6'.split(' ').map(x=>x.split(':'));
 /* end credits: sections laid out in two columns; THE END fades in alone afterwards */
@@ -1626,15 +1626,25 @@ function drawCredits(L,sc){
 let NIGHT_TX=158;
 /* background gag: a traffic cop has pulled Loopy over; Loopy kneels and begs */
 const GAG=[[14.2,16,'cop','Giấy tờ xe đâu cháu?'],[16,17.8,'loopy','Chú ơi tha cho cháu...'],[22.8,24.6,'cop','Mũ bảo hiểm đâu?'],[24.6,26.4,'loopy','Huhu cháu quên ở nhà...'],
-  [31.6,33.2,'cop','Lập biên bản!'],[33.2,35,'loopy','Cháu xin chú mà huhu'],[48.8,50.8,'cop','Thôi, Noel tha cho đấy.'],[50.8,53,'loopy','Cháu cảm ơn chú!!']],GAGOK=50.8;
+  [31.6,33.2,'cop','Lập biên bản!'],[33.2,35,'loopy','Cháu xin chú mà huhu'],[51.6,53.4,'cop','Thôi, Noel tha cho đấy.'],[53.4,55,'loopy','Cháu cảm ơn chú!!'],
+  [57.2,58.8,'loopy','Ui da...'],[58.8,60.8,'cop','Đã bảo đội mũ bảo hiểm rồi mà...']],GAGOK=53.4,GRIDE=55.2,GCRASH=56.8;
+/* released, Loopy jumps on the scooter, speeds off... and crashes a few metres later */
+function gagCrashX(){const{sx}=gagPos();return OX>=60?sx-34:Math.min(sx+40,CW+OX-22);}
+function gagLoopyX(t){const{sx,lx}=gagPos();if(t<GRIDE)return lx;const cr=gagCrashX();if(t<GCRASH){const k=(t-GRIDE)/(GCRASH-GRIDE);return lerp(sx,cr,k*k);}return cr-18;}
 function gagPos(){const sx=OX>=60?CW+20:CW-46;return{sx,lx:sx+18,cx:sx+34,fy:274};}
 function drawGag(t){
   const{sx,lx,cx,fy}=gagPos(),ok=t>GAGOK,hop=ok?Math.round(Math.abs(Math.sin(T_*7))*3):0;
-  shadowE(sx,fy,18);shadowE(lx,fy,14);shadowE(cx,fy,12);
-  drawSpr(SPR.scoot,sx,fy);drawSpr(SPR.loopy[Math.floor(T_*4)%2],lx,fy-hop);drawSpr(SPR.cop[ok?0:Math.floor(T_*2.5)%2],cx,fy);
-  if(!ok)for(let k=0;k<2;k++)for(const ex of[lx-5,lx+4]){const ph=(T_*1.8+k*.5+(ex>lx?.25:0))%1;ctx.globalAlpha=1-ph;R(ex,fy-15+Math.round(ph*7),1,2,'#7ad0ff');ctx.globalAlpha=1;}
+  shadowE(cx,fy,12);drawSpr(SPR.cop[ok?0:Math.floor(T_*2.5)%2],cx,fy);
+  if(t<GRIDE){shadowE(sx,fy,18);shadowE(lx,fy,14);drawSpr(SPR.scoot,sx,fy);drawSpr(SPR.loopy[Math.floor(T_*4)%2],lx,fy-hop);
+    if(!ok)for(let k=0;k<2;k++)for(const ex of[lx-5,lx+4]){const ph=(T_*1.8+k*.5+(ex>lx?.25:0))%1;ctx.globalAlpha=1-ph;R(ex,fy-15+Math.round(ph*7),1,2,'#7ad0ff');ctx.globalAlpha=1;}}
+  else if(t<GCRASH){const x=gagLoopyX(t),y=fy+4,b=Math.floor(T_*14)%2,d=Math.sign(gagCrashX()-sx)||1;shadowE(x,y,18);drawSpr(SPR.scoot,x,y-b,1,d<0);drawSpr(SPR.loopy[0],x-2*d,y-7-b);
+    for(let i=0;i<3;i++){const ph=(T_*3+i/3)%1;ctx.globalAlpha=.6*(1-ph);R(Math.round(x-d*(12+ph*14)),Math.round(y-4-ph*4),2,2,'#8a84a0');ctx.globalAlpha=1;}}
+  else{const cr=gagCrashX(),y=fy+4,sh=SPR.scoot.height,lp=cr-18,s=SPR.loopy[0];shadowE(cr,y,18);
+    ctx.save();ctx.translate(0,2*y-sh);ctx.scale(1,-1);drawSpr(SPR.scoot,cr,y,1,cr<sx);ctx.restore();
+    shadowE(lp,y,20);ctx.save();ctx.translate(Math.round(lp),Math.round(y-8));ctx.rotate(-Math.PI/2);ctx.drawImage(s,-Math.round(s.width/2),-Math.round(s.height/2));ctx.restore();
+    for(let i=0;i<3;i++){const a=T_*4+i*2.1;R(Math.round(lp-6+Math.cos(a)*6),Math.round(y-20+Math.sin(a)*2),1,1,'#ffd34d');}}
 }
-function drawGagTalk(t){const g=GAG.find(g=>t>=g[0]&&t<g[1]);if(!g)return;const{lx,cx,fy}=gagPos();bubble(g[2]==='cop'?cx:lx,fy-(g[2]==='cop'?29:23),g[3],10);}
+function drawGagTalk(t){const g=GAG.find(g=>t>=g[0]&&t<g[1]);if(!g)return;const{cx,fy}=gagPos(),cop=g[2]==='cop';bubble(cop?cx:gagLoopyX(t),fy-(cop?29:t>GCRASH?20:23),g[3],10);}
 function buildNight(){
   const c=canvasW(),p=painter(c),g=c.getContext('2d'),L=-OX,Rr=CW+OX;
   sky(p,[[0,'#070920'],[44,'#0b0d2a'],[96,'#121540'],[146,'#1a1b52'],[184,'#262668']],208);
@@ -1705,6 +1715,8 @@ S.night={
     if(t>28.9)this.once('gift',()=>SFX.ding());
     if(t>32.5)this.once('nuts',()=>SFX.ding());
     if(t>32.5&&t<40&&Math.random()<dt*5)addP({x:bx-16+rnd(-2,2),y:NFLOOR-44,vx:rnd(-3,3),vy:rnd(-14,-8),life:1,size:2,col:'#d8dcf0',fade:true});
+    if(t>GRIDE)this.once('vroom',()=>SFX.whoosh());
+    if(t>GCRASH)this.once('crash',()=>{SFX.skid();SFX.ouch();const x=gagCrashX(),y=gagPos().fy+4;for(let i=0;i<12;i++)addP({x:x+rnd(-12,12),y:y-rnd(0,6),vx:rnd(-30,30),vy:rnd(-30,-8),g:40,life:.7,size:2,col:pick(['#c9c4da','#8a84a0','#ff9ec2']),fade:true});});
     if(t>NFADE+1.4&&this.ph==='cine')BGM.want=0;
     if(t>NCRED&&this.ph==='cine'){this.ph='credits';parts=[];if(BGM.el){bgmSrc(CFG.creditsMusic,CFG.musicCredits);bgmPlay();}BGM.want=1;}
     if(this.ph==='credits'){if(this.sc<this.scMax)this.sc=Math.min(this.scMax,this.sc+dt*(ptr.down?330:54));else this.endT+=dt;return;}
@@ -1757,7 +1769,7 @@ S.night={
     if(t>10.4&&t<10.9){ctx.globalAlpha=1-(t-10.4)/.5;R(-OX,0,W,H,'#fff');ctx.globalAlpha=1;}
     drawGagTalk(t);
     drawParts();drawSnow(.8);
-    for(const[a,b,who,line]of NLINES)if(t>=a&&t<b){const x=who==='em'?ex:bxp;if(x!==null)bubble(x,192,line,line.startsWith('Merry')?12:11);}
+    for(const[a,b,who,line]of NLINES)if(t>=a&&t<b){const x=who==='em'?ex:bxp;if(x!==null)bubble(x,t>NSIT?214:192,line,line.startsWith('Merry')?12:11);}
     // cinematic letterbox + captions
     if(t<1.6){ctx.globalAlpha=1-t/1.6;R(-OX,0,W,H,'#000');ctx.globalAlpha=1;}
     const lb=Math.round(26*(1-ease((t-NOPEN)/.8)));
@@ -1771,7 +1783,7 @@ S.night={
     const t=this.t;
     if(this.ph==='credits'){if(this.endT>3){SFX.select();go('title');}return;}
     // only the BỎ QUA button skips; other taps don't fast-forward the film
-    if(t<NFADE&&y<28&&x<-OX+70){this.t=NFADE;for(const g of NGIRLS)this.fx[g.id]=1;for(const k of['merge','gift','nuts','close','loopy'])this.fx[k]=1;parts=[];SFX.blip();}
+    if(t<NFADE&&y<28&&x<-OX+70){this.t=NFADE;for(const g of NGIRLS)this.fx[g.id]=1;for(const k of['merge','gift','nuts','close','loopy','vroom','crash'])this.fx[k]=1;parts=[];SFX.blip();}
   }
 };
 
