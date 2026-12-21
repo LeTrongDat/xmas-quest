@@ -1296,7 +1296,7 @@ const TALK={
   {t:'sit',side:'R',f:.5,nx:156,y:227,propWide:true,rp:[[-19,0],[19,0]],v:[10,12],props:['cafe'],l:[['Tối nay đi xem Doomsday không?','Đi chứ! Vé đặt rồi.'],['Bắp rang bơ hay phô mai?','Phô mai, size lớn!'],['Xem xong chắc khóc mất...','Mang sẵn khăn giấy rồi!']]}],
  lake:[{t:'sit',side:'L',f:.5,nx:49,y:236,propWide:true,rp:[[-5,0],[5,0]],v:[0,1],props:['bench'],l:[['Gió mát ghê...','Ngồi thêm chút đi.'],['Sang năm lại đến nhé','Hứa đó!']]},
   {t:'sit',side:'R',f:.5,nx:135,y:240,propWide:true,rp:[[-5,0],[5,0]],v:[10,9],props:['bench'],l:[['Đạp vịt không em?','Lạnh lắm anh ơi!'],['Hồ Tây lên đèn kìa','Chụp một tấm đi']]},
-  {t:'walk',y:252,v:[13],sp:26,x0:.7,l:[['やばい、遅刻しちゃう！'],['日本語のクラス、始まっちゃう！'],['すみません、通ります！']]}],
+  {t:'walk',y:252,v:[13],sp:16,run:true,x0:.7,l:[['やばい、遅刻しちゃう！'],['日本語のクラス、始まっちゃう！'],['すみません、通ります！']]}],
  park:[{t:'sit',side:'L',f:.5,nx:69,y:230,propWide:true,rp:[[-5,0],[5,0]],v:[9,5],props:['bench'],ev:'phone',l:[['Em lại quên điện thoại đúng không?','Chết rồi anh ơi, em quên điện thoại!','Anh đùa thôi, anh mang cho em đây rồi.']]},
   {t:'stand',side:'R',f:.5,nx:158,y:232,rp:[[-8,0,'ex']],v:[15],props:['statue'],l:[['Một, hai, ba, bốn!'],['Cắt kéo! Cắt kéo!'],['Hai, hai, ba, bốn!']]},
   {t:'walk',y:250,v:[8,3],sp:11,x0:.3,l:[['Đi thêm vòng nữa!','Mỏi chân rồi...'],['Về ăn bún chả nhé','Chuẩn luôn!']]}],
@@ -1320,7 +1320,7 @@ function drawProp(k,ax,y,pos){
 function drawBowl(x,y){R(x-3,y-2,6,1,'#3f8cff');R(x-3,y-1,6,2,'#fff');R(x-2,y+1,4,1,'#c9c4da');}
 function drawCrowd(bg,talk=true){const G=TALK[bg];if(!G)return;const L=-OX,span=W+40,list=[],bub=[],post=[],wideAll=OX>=CROWD_WIDE;
   G.forEach((g,gi)=>{let pos;
-    if(g.t==='walk'){const d=Math.sign(g.sp),q=((g.x0*span+Math.abs(g.sp)*T_)%span+span)%span,x=d>0?L-20+q:L+W+20-q,f=Math.floor(T_*Math.abs(g.sp)/4)%2;
+    if(g.t==='walk'){const d=Math.sign(g.sp),q=((g.x0*span+Math.abs(g.sp)*T_)%span+span)%span,x=d>0?L-20+q:L+W+20-q,f=Math.floor(T_*(g.run?9:Math.abs(g.sp)/4))%2;
       if(bg==='church'&&Math.abs(x-TREE.cx)<30)return;
       pos=g.v.map((_,k)=>[x-10*d*k,g.y+k]);pos.forEach((P2,k)=>list.push({x:P2[0],y:P2[1]-((f+k)%2),sp:SPR.npc[g.v[k]][(f+k)%2],fl:d<0}));
       if(g.basket){const bx=x+(d<0?-6:6);post.push(()=>{R(bx-3,g.y-11,6,4,'#e4343f');R(bx-3,g.y-11,6,1,'#ff8a7a');R(bx-2,g.y-13,1,2,'#a02a20');R(bx+1,g.y-13,1,2,'#a02a20');});}}
@@ -1328,6 +1328,8 @@ function drawCrowd(bg,talk=true){const G=TALK[bg];if(!G)return;const L=-OX,span=
       if(g.props&&(wide||!g.propWide))for(const k of g.props)drawProp(k,ax,g.y,pos);
       g.rp.forEach((r,k)=>{const sit=g.t==='sit',fr=sit?2:r[2]==='ex'?3+Math.floor(T_*2.5)%2:0;list.push({x:pos[k][0],y:pos[k][1]-(sit&&Math.sin(T_*2+pos[k][0])>.9?1:0),sp:SPR.npc[g.v[k]][fr],fl:k===1});});}
     if(!talk)return;
+    // people walking alone mutter the whole time they are visible (a new line every 4s)
+    if(g.t==='walk'&&g.v.length===1){const P2=pos[0];if(!(wideAll&&P2[0]>-6&&P2[0]<CW+6)){const ex=g.l[Math.floor((T_+gi*3)/4)%g.l.length];bub.unshift([P2[0],P2[1]-26,Array.isArray(ex)?ex[0]:ex.s[0]]);}return;}
     const{e,s,et}=talkAt(g,gi),i=Math.floor(et/2.9),on=i<s.length&&et-i*2.9<2.6;
     if(e.ev==='bowl'){const[wx,wy]=pos[1],bx=wx-7;post.push(()=>{if(et<5.8)drawBowl(bx,wy-12);else if(et<6.2)drawBowl(bx,lerp(wy-12,wy-1,(et-5.8)/.4));
       else{R(bx-5,wy-1,2,1,'#fff');R(bx-1,wy,2,1,'#fff');R(bx+3,wy-1,2,1,'#3f8cff');R(bx+1,wy-2,1,1,'#fff');if(et<7.8)TP('XOẢNG!',bx,wy-30-Math.min(4,(et-6.2)*8),8,'#fff');}});}
