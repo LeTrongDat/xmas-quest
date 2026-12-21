@@ -1503,21 +1503,21 @@ const NCAP=[[0,'Hà Nội, những ngày Giáng Sinh...'],[3.6,'']];
 const NBEAT=[3.6,6.2,9,11.6,14,17.4,21.2,24.5],NFADE=24.8,NCRED=26.3,NFLOOR=292;
 const NGIRLS=[{id:'hungry',x:24,from:-40,t:3.8,line:'Đói quá~'},{id:'study',x:56,from:-40,t:4.7,line:'Chấm bài đã...'},{id:'chill',x:124,from:CW+40,t:6.4,line:'Chill thôi~'},{id:'workout',x:156,from:CW+40,t:7.3,line:'Thêm rep nữa!'},{id:'fire',x:90,t:8.3,line:'Hừm.'}];
 const SILENT='G4:3 A4:1 G4:2 E4:6 G4:3 A4:1 G4:2 E4:6 D5:4 D5:2 B4:6 C5:4 C5:2 G4:6 A4:4 A4:2 C5:3 B4:1 A4:2 G4:3 A4:1 G4:2 E4:6'.split(' ').map(x=>x.split(':'));
-/* end credits: sections laid out in two columns, then THE END */
-function creditList(){const me=CFG.credit,S_=[
-  ['DIRECTOR',[me]],['CAST',['Em',me]],
-  ['WRITER',[me]],['EDITOR',[me]],
-  ['PRODUCER',[me]],[CFG.song?'MUSIC':'THANKS TO',[CFG.song||'Em']],
-  ['GUEST STARS',['The mosquitoes','The charcoal','Random couples']],['LOCATIONS',['Phố Hàng Mã','Phố Tạ Hiện','Hồ Tây','Hồ Gươm','Nhà Thờ Lớn']],
-  ['CATERING',['Bánh mì','Phở','Hạt dẻ nướng']],['SAFETY',['Nobody hurt','except the','mosquitoes']]];
-  const L=[['gap',10]];for(let i=0;i<S_.length;i+=2)L.push(['pair',S_[i],S_[i+1]]);
-  let y=0;for(const it of L){it.y=y;y+=it[0]==='gap'?it[1]:it[0]==='pair'?16+Math.max(it[1][1].length,it[2]?it[2][1].length:0)*13+20:0;}
+/* end credits: sections laid out in two columns; THE END fades in alone afterwards */
+function creditList(){const me=CFG.credit,P2=(a,b)=>['pair',a,b],L=[['gap',10],
+  P2(['DIRECTOR',[me]],['WRITER',[me]]),P2(['EDITOR',[me]],['PRODUCER',[me]]),['gap',10],['head','CAST']];
+  for(const p of PERS){const b=BOI[p.id];L.push(['cast',[SPR.gf[p.id].i,p.name,'Em'],[SPR.boyFit[p.id].idle,b.name,me]]);}
+  L.push(['gap',10],P2(['GUEST STARS',['The mosquitoes','The charcoal','Random couples']],['LOCATIONS',['Phố Hàng Mã','Phố Tạ Hiện','Hồ Tây','Hồ Gươm','Nhà Thờ Lớn']]),
+    P2(['CATERING',['Bánh mì','Phở','Hạt dẻ nướng']],['SAFETY',['Nobody hurt','except the','mosquitoes']]));
+  if(CFG.song)L.push(['pair',['MUSIC',[CFG.song]],null]);
+  let y=0;for(const it of L){it.y=y;y+=it[0]==='gap'?it[1]:it[0]==='head'?28:it[0]==='cast'?92:16+Math.max(it[1][1].length,it[2]?it[2][1].length:0)*13+20;}
   return L;}
 function drawCredits(L,sc){
   const dx=OX>30?62:45;
-  for(const it of L){const y=Math.round(H+20+it.y-sc);if(y<-90||y>H+10)continue;const k=it[0];
-    if(k==='pair')[it[1],it[2]].forEach((sec,c)=>{if(!sec)return;const x=CW/2+(c?dx:-dx);TP(sec[0],x,y+6,8,'#3fb6ff','center',null);sec[1].forEach((n,i)=>T(n,x,y+21+i*13,13,'#fff'));});
-}
+  for(const it of L){const y=Math.round(H+20+it.y-sc);if(y<-100||y>H+10)continue;const k=it[0];
+    if(k==='pair')[it[1],it[2]].forEach((sec,c)=>{if(!sec)return;const x=it[2]?CW/2+(c?dx:-dx):CW/2;TP(sec[0],x,y+6,8,'#3fb6ff','center',null);sec[1].forEach((n,i)=>T(n,x,y+21+i*13,13,'#fff'));});
+    else if(k==='head')TP(it[1],CW/2,y+8,8,'#ffd34d','center',null);
+    else if(k==='cast')[it[1],it[2]].forEach((c,ci)=>{const x=CW/2+(ci?dx:-dx);drawSpr(c[0],x,y+50,1);TP(c[1],x,y+60,8,'#3fb6ff','center',null);T(c[2],x,y+75,13,'#fff');});}
 }
 let NIGHT_TX=158;
 function buildNight(){
