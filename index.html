@@ -1822,7 +1822,7 @@ function start(){
   buildSprites();rebuildBG();needRebuild=false;bgmPlay();
   const qs=new URLSearchParams(location.search);
   if(qs.get('reset')){DONE=new Set();saveDone();}
-  setScene('title');
+  if(qs.has('ending')){JR=JOURNEYS.fire;setScene('night');}else setScene('title');
   requestAnimationFrame(t=>{last=t;frame(t);});
 }
 let started=false;const go2=()=>{if(!started){started=true;start();}};
