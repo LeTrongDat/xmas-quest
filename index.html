@@ -444,7 +444,6 @@ function auInit(){
   AU.master=AU.ctx.createGain();AU.master.gain.value=AU.on?.5:0;AU.master.connect(AU.ctx.destination);
   const len=AU.ctx.sampleRate;const b=AU.ctx.createBuffer(1,len,AU.ctx.sampleRate);const d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;AU.noise=b;
   const src=AU.ctx.createBufferSource();src.buffer=b;src.loop=true;const f=AU.ctx.createBiquadFilter();f.type='bandpass';f.frequency.value=2600;f.Q.value=.6;const g=AU.ctx.createGain();g.gain.value=0;src.connect(f);f.connect(g);g.connect(AU.master);src.start();AU.spray=g;
-  startMusic();
 }
 function tone(freq,dur,type='square',vol=.1,when=0,slide=0){if(!AU.ctx)return;const t=AU.ctx.currentTime+when;const o=AU.ctx.createOscillator(),g=AU.ctx.createGain();o.type=type;o.frequency.setValueAtTime(freq,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,freq+slide),t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(AU.master);o.start(t);o.stop(t+dur+.02);}
 function noise(dur,freq,vol,type){if(!AU.ctx)return;const t=AU.ctx.currentTime;const s=AU.ctx.createBufferSource();s.buffer=AU.noise;const f=AU.ctx.createBiquadFilter();f.type=type;f.frequency.value=freq;const g=AU.ctx.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(f);f.connect(g);g.connect(AU.master);s.start(t);s.stop(t+dur+.02);}
@@ -466,21 +465,6 @@ const SFX={
  reveal(){[262,330,392,523,659,784,1047].forEach((f,i)=>tone(f,.09,'square',.08,i*.05));},
 };
 function nf(n){const m={C:0,D:2,E:4,F:5,G:7,A:9,B:11};return 440*Math.pow(2,(m[n[0]]+(+n.slice(-1)-4)*12-9)/12);}
-function startMusic(){
-  const A='E5 1,E5 1,E5 2,E5 1,E5 1,E5 2,E5 1,G5 1,C5 1.5,D5 .5,E5 4,F5 1,F5 1,F5 1.5,F5 .5,F5 1,E5 1,E5 1,E5 .5,E5 .5,';
-  const seq=(A+'E5 1,D5 1,D5 1,E5 1,D5 2,G5 2,'+A+'G5 1,G5 1,F5 1,D5 1,C5 4').split(',');
-  const notes=[];let beat=0;for(const s of seq){const[n,d]=s.trim().split(' ');notes.push({f:nf(n),b:beat,d:+d});beat+=+d;}
-  const bass=[];const roots=['C3','C3','C3','C3','F3','C3','G3','G3','C3','C3','C3','C3','F3','C3','G3','C3'];roots.forEach((r,i)=>{bass.push({f:nf(r),b:i*4,d:1.5});bass.push({f:nf(r)*1.5,b:i*4+2,d:1.5});});
-  AU.mus={notes,bass,len:beat,t0:AU.ctx.currentTime+.15,i:0,j:0,loop:0,jl:0};
-  setInterval(schedule,60);
-}
-function schedule(){
-  const m=AU.mus;if(!m)return;const spb=60/160,now=AU.ctx.currentTime,ahead=now+.3;
-  if(m.t0+(m.loop*m.len+m.notes[m.i].b)*spb<now-.5){m.t0=now+.1;m.i=0;m.j=0;m.loop=0;m.jl=0;}
-  for(;;){const n=m.notes[m.i];const t=m.t0+(m.loop*m.len+n.b)*spb;if(t>ahead)break;if(t>=now-.02)tone(n.f,n.d*spb*.9,'square',.028,t-now);m.i++;if(m.i>=m.notes.length){m.i=0;m.loop++;}}
-  for(;;){const n=m.bass[m.j];const t=m.t0+(m.jl*m.len+n.b)*spb;if(t>ahead)break;if(t>=now-.02)tone(n.f,n.d*spb,'triangle',.05,t-now);m.j++;if(m.j>=m.bass.length){m.j=0;m.jl++;}}
-}
-
 /* ============ FX ============ */
 let T_=0,st=0,shake=0,parts=[],toast=null;
 const flakes=[...Array(200)].map(()=>({x:Math.random()*W,y:Math.random()*H,s:Math.random()<.3?2:1,v:10+Math.random()*18,ph:Math.random()*6}));
@@ -859,7 +843,6 @@ const QFUN=[['Ông già Noel đi bằng gì?','Tuần lộc',['Xe ôm','Xích l�
 const MEMT=[{k:'chestnut',n:'Hạt dẻ'},{k:'potato',n:'Khoai'},{k:'corn',n:'Ngô'},{k:'pho',n:'Phở'}],MEMF=[523,659,784,1047],MEMLEN=[2,3,3,4,5];
 const memRect=i=>({x:30+(i%2)*62,y:106+Math.floor(i/2)*48,w:58,h:42});
 const RHY={lx:[48,80,112],hit:196,top:84};
-const JINGLE='E5 E5 E5 E5 E5 E5 E5 G5 C5 D5 E5 F5 F5 F5 F5 F5 E5 E5 E5 E5 D5 D5 E5 D5 G5'.split(' ');
 const THERMO={x:88,t:100,b:226};
 const BELL_ANCHORS=[[30,224],[60,208],[92,214],[118,236],[44,186],[80,180],[24,250],[100,256],[130,200]];
 const GOODBAD={tahien:{good:['banhmi','skewer','pho'],bad:['coal']},chestnut:{good:['chestnut','potato'],bad:['snowball']},gym:{good:['bottleW'],bad:['cake']}};
@@ -1021,7 +1004,7 @@ S.game={
         return;}}}
     if(c.type==='rhythm'){this.hint=false;const lane=x<64?0:x<96?1:2;this.pad[lane]=.15;let best=null,bd=15;
       for(const it of this.items)if(!it.dead&&it.lane===lane){const d=Math.abs(it.y-RHY.hit);if(d<bd){bd=d;best=it;}}
-      if(best){best.dead=true;this.done++;this.lift=.25;tone(nf(JINGLE[this.mel++%JINGLE.length]),.22,'triangle',.13);
+      if(best){best.dead=true;this.done++;this.lift=.25;tone([1047,1319,1568][lane],.18,'triangle',.11);
         addP({kind:'txt',txt:bd<7?'TUYỆT!':'HAY!',x:RHY.lx[lane],y:RHY.hit-16,vy:-25,life:.6,col:bd<7?'#7aff8a':'#ffe27a',fade:true});
         for(let i=0;i<6;i++)addP({x:RHY.lx[lane],y:RHY.hit,vx:rnd(-40,40),vy:-rnd(20,60),g:90,life:.45,size:1,col:['#ff7ad9','#4db8ff','#ffd34d'][lane],fade:true});}
       else SFX.blip&&SFX.blip();}
