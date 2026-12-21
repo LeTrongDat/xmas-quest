@@ -22,7 +22,7 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;touch
 'use strict';
 /* ============ CONFIG: change these later ============ */
 const CFG={ date:'25/12', time:'19:00', messageLink:'',
-  place:'Bí mật, đi rồi biết~', music:'game.m4a', creditsMusic:'music.m4a', musicCredits:73,
+  place:'Bí mật, đi rồi biết~', music:'game.m4a', creditsMusic:'music.m4a', musicCredits:73, musicVol:.7,
   credit:'DAT LE', song:'' };
 
 /* ============ CANVAS ============ */
@@ -441,7 +441,7 @@ function bgmLoad(){if(BGM.el)return;try{BGM.el=new Audio();BGM.el.loop=true;BGM.
 function bgmSrc(src,at){if(!BGM.el)return;if(BGM.src!==src){BGM.src=src;BGM.el.src=src;}if(at!=null){const seek=()=>{try{BGM.el.currentTime=at;}catch(_){}};if(BGM.el.readyState>=1)seek();else BGM.el.addEventListener('loadedmetadata',seek,{once:true});}}
 function bgmPlay(){bgmLoad();if(!BGM.el){BGM.ok=false;return;}if(BGM.ok&&!BGM.el.paused)return;BGM.ok=true;BGM.want=1;BGM.el.muted=!AU.on;const s0=BGM.src,p=BGM.el.play();if(p&&p.catch)p.catch(()=>{if(BGM.src===s0&&BGM.el.paused)BGM.ok=false;});}
 function bgmStop(){BGM.want=0;}
-function updBgm(dt){if(!BGM.el)return;BGM.el.muted=!AU.on;const tgt=BGM.want*(sceneName==='night'?(S.night.ph==='credits'?1:.7):sceneName==='game'||sceneName==='stop'?.28:.45);BGM.v=clamp(BGM.v+clamp(tgt-BGM.v,-dt*.6,dt*.5),0,1);BGM.el.volume=BGM.v;if(BGM.v<=0&&BGM.want===0&&!BGM.el.paused)BGM.el.pause();}
+function updBgm(dt){if(!BGM.el)return;BGM.el.muted=!AU.on;const tgt=BGM.want*CFG.musicVol*(sceneName==='night'?(S.night.ph==='credits'?1:.7):sceneName==='game'||sceneName==='stop'?.28:.45);BGM.v=clamp(BGM.v+clamp(tgt-BGM.v,-dt*.6,dt*.5),0,1);BGM.el.volume=BGM.v;if(BGM.v<=0&&BGM.want===0&&!BGM.el.paused)BGM.el.pause();}
 function auInit(){
   if(AU.ctx)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
   try{AU.ctx=new C();}catch(e){return;}
