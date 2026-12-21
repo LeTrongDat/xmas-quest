@@ -1499,7 +1499,7 @@ S.end={
 
 /* --- CHRISTMAS NIGHT: cinematic invitation after the final Em --- */
 const QUIPS=['Hả?','Trượt rồi!','Chắc chưa?','Nghĩ lại đi~','Cơ hội cuối...'];
-const NCAP=[[0,'Hà Nội, những ngày Giáng Sinh...'],[3.6,'Dù là em đói bụng, em chăm học,'],[6.2,'em chill, em mê gym... hay bốc lửa,'],[9,'thì cũng đều là em cả.'],[11.6,'Và có một người...'],[14,'...đã muốn nói điều này từ lâu rồi.']];
+const NCAP=[[0,'Hà Nội, những ngày Giáng Sinh...'],[3.6,'']];
 const NBEAT=[3.6,6.2,9,11.6,14,17.4],NCHOICE=18.4,NFLOOR=292;
 const NGIRLS=[{id:'hungry',x:24,from:-40,t:3.8,line:'Đói quá~'},{id:'study',x:56,from:-40,t:4.7,line:'Chấm bài đã...'},{id:'chill',x:124,from:CW+40,t:6.4,line:'Chill thôi~'},{id:'workout',x:156,from:CW+40,t:7.3,line:'Thêm rep nữa!'},{id:'fire',x:90,t:8.3,line:'Hừm.'}];
 const SILENT='G4:3 A4:1 G4:2 E4:6 G4:3 A4:1 G4:2 E4:6 D5:4 D5:2 B4:6 C5:4 C5:2 G4:6 A4:4 A4:2 C5:3 B4:1 A4:2 G4:3 A4:1 G4:2 E4:6'.split(' ').map(x=>x.split(':'));
@@ -1606,14 +1606,10 @@ S.night={
       if(t<16.9){const k=clamp((t-16.2)/.7,0,1),gx=lerp(bxp-18,ex+18,k),gy=NFLOOR-20-Math.sin(Math.PI*k)*14;drawSpr(SPR.giftBox,gx,gy,2);}}
     if(t>10.4&&t<10.9){ctx.globalAlpha=1-(t-10.4)/.5;R(-OX,0,W,H,'#fff');ctx.globalAlpha=1;}
     drawParts();drawSnow(.8);
-    // the question
-    if(this.ph==='choice'&&!this.res){const a=ease((t-NCHOICE)/.6);ctx.globalAlpha=a;
-      snowText('MERRY',CW/2,40,20,'#ff6b6b','#b0182e');snowText('CHRISTMAS',CW/2,68,14,'#b6ffb0','#2fb85a');
-      T('Tối '+CFG.date+' này,',CW/2,94,17,'#fff','center',P.out,3);T('đi chơi với anh nhé?',CW/2,111,17,'#fff','center',P.out,3);
-      T(CFG.time+' · '+CFG.place,CW/2,127,12,'#ffd1e3','center',P.out,2.5);
-      ctx.globalAlpha=1;if(t>NCHOICE+.6){btn(this.noB);btn(this.yes);}}
-    if(this.res==='yes'){logo('YEAH!',CW/2,56,16);T('Hẹn em tối '+CFG.date+'!',CW/2,90,16,'#fff','center',P.out,3);T(CFG.time+' · '+CFG.place,CW/2,106,12,'#ffd1e3','center',P.out,2.5);btn(this.msg);btn(this.again);}
-    if(this.res==='no'){T('Không sao đâu~',CW/2,84,18,'#fff','center',P.out,3);T('Have a lovely Christmas!',CW/2,104,13,'#fff','center',P.out,2.5);this.again.y=124;btn(this.again);}
+    // the ending: just Merry Christmas
+    if(this.ph==='choice'){ctx.globalAlpha=ease((t-NCHOICE)/.8);
+      snowText('MERRY',CW/2,66,24,'#ff6b6b','#b0182e');snowText('CHRISTMAS',CW/2,100,16,'#b6ffb0','#2fb85a');ctx.globalAlpha=1;
+      if(t>NCHOICE+4){ctx.globalAlpha=.55+.35*Math.sin(T_*3);T('chạm để chơi lại',CW/2,132,12,'#c9c4da','center',P.out,2);ctx.globalAlpha=1;}}
     // cinematic letterbox + captions
     if(t<1.6){ctx.globalAlpha=1-t/1.6;R(-OX,0,W,H,'#000');ctx.globalAlpha=1;}
     const lb=Math.round(26*(1-ease((t-17.4)/.8)));
@@ -1627,13 +1623,7 @@ S.night={
     if(this.ph==='cine'){
       if(y<28&&x<-OX+70){this.t=17.4;for(const g of NGIRLS)this.fx[g.id]=1;this.fx.merge=1;this.fx.gift=1;SFX.blip();return;}
       const nb=NBEAT.find(b=>b>t+.05);if(nb!==undefined)this.t=nb;return;}
-    if(!this.res){if(t<NCHOICE+.6)return;
-      if(hit(this.yes,x,y)){this.res='yes';this.fw=0;SFX.win();for(let i=0;i<120;i++)addP({x:rnd(-OX,CW+OX),y:rnd(-60,0),vx:rnd(-20,20),vy:rnd(20,60),g:25,life:rnd(2.5,4),size:2,col:pick(['#ffd34d','#ff6fa3','#4db8ff','#7ad97a','#fff','#e4343f'])});return;}
-      if(hit(this.noB,x,y)){if(this.no<5){this.no++;const yr=this.yes._r;let nx,ny,tries=0;do{nx=rnd(16,CW-62);ny=rnd(30,180);tries++;}while(tries<30&&nx+50>yr[0]-4&&nx<yr[0]+yr[2]+4&&ny+26>yr[1]-4&&ny<yr[1]+yr[3]+4);this.noB.x=nx;this.noB.y=ny;this.yes.scale=1+this.no*.12;SFX.blip();addP({kind:'txt',txt:QUIPS[this.no-1],x:clamp(nx+23,40,140),y:ny-8,vy:-15,life:1,col:'#fff',fade:true});}
-        else{this.res='no';SFX.deny();}return;}
-      return;}
-    if(this.res==='yes'&&hit(this.msg,x,y)){SFX.select();if(CFG.messageLink){location.href=CFG.messageLink;}else showToast('Gắn link Messenger/Zalo của anh ở đây');return;}
-    if(hit(this.again,x,y)){SFX.select();go('title');}
+    if(t>NCHOICE+4){SFX.select();go('title');}
   }
 };
 
