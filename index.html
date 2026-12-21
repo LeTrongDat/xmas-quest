@@ -22,7 +22,7 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;touch
 'use strict';
 /* ============ CONFIG: change these later ============ */
 const CFG={ date:'25/12', time:'19:00', messageLink:'',
-  place:'Bí mật, đi rồi biết~', music:'music.m4a', musicCredits:73,
+  place:'Bí mật, đi rồi biết~', music:'game.m4a', creditsMusic:'music.m4a', musicCredits:73,
   credit:'DAT LE', song:'' };
 
 /* ============ CANVAS ============ */
@@ -435,10 +435,13 @@ function buildSprites(){
 const AU={ctx:null,on:true};
 /* background song for the whole game (CFG.music, next to index.html). Browsers only allow sound after the first tap, so it retries then. */
 const BGM={el:null,want:0,v:0,ok:false};
-function bgmLoad(){if(BGM.el)return;try{BGM.el=new Audio(CFG.music);BGM.el.loop=true;BGM.el.preload='auto';BGM.el.volume=0;BGM.el.addEventListener('error',()=>{BGM.ok=false;});}catch(_){BGM.el=null;}}
-function bgmPlay(){bgmLoad();if(!BGM.el){BGM.ok=false;return;}if(BGM.ok&&!BGM.el.paused)return;BGM.ok=true;BGM.want=1;BGM.el.muted=!AU.on;const p=BGM.el.play();if(p&&p.catch)p.catch(()=>{BGM.ok=false;});}
+function bgmLoad(){if(BGM.el)return;try{BGM.el=new Audio();BGM.el.loop=true;BGM.el.preload='auto';BGM.el.volume=0;
+  BGM.el.addEventListener('error',()=>{if(BGM.src===CFG.music&&!BGM.gameBad){BGM.gameBad=true;bgmSrc(CFG.creditsMusic);BGM.ok=false;bgmPlay();}else BGM.ok=false;});bgmSrc(CFG.music);}catch(_){BGM.el=null;}}
+/* game track loops during play; the credits switch to the ending song (falls back to the ending song if the game track is missing) */
+function bgmSrc(src,at){if(!BGM.el)return;if(BGM.src!==src){BGM.src=src;BGM.el.src=src;}if(at!=null){const seek=()=>{try{BGM.el.currentTime=at;}catch(_){}};if(BGM.el.readyState>=1)seek();else BGM.el.addEventListener('loadedmetadata',seek,{once:true});}}
+function bgmPlay(){bgmLoad();if(!BGM.el){BGM.ok=false;return;}if(BGM.ok&&!BGM.el.paused)return;BGM.ok=true;BGM.want=1;BGM.el.muted=!AU.on;const s0=BGM.src,p=BGM.el.play();if(p&&p.catch)p.catch(()=>{if(BGM.src===s0&&BGM.el.paused)BGM.ok=false;});}
 function bgmStop(){BGM.want=0;}
-function updBgm(dt){if(!BGM.el)return;BGM.el.muted=!AU.on;const tgt=BGM.want*(sceneName==='night'?(S.night.ph==='credits'?1:.9):sceneName==='game'||sceneName==='stop'?.4:.6);BGM.v=clamp(BGM.v+clamp(tgt-BGM.v,-dt*.6,dt*.5),0,1);BGM.el.volume=BGM.v;if(BGM.v<=0&&BGM.want===0&&!BGM.el.paused)BGM.el.pause();}
+function updBgm(dt){if(!BGM.el)return;BGM.el.muted=!AU.on;const tgt=BGM.want*(sceneName==='night'?(S.night.ph==='credits'?1:.7):sceneName==='game'||sceneName==='stop'?.28:.45);BGM.v=clamp(BGM.v+clamp(tgt-BGM.v,-dt*.6,dt*.5),0,1);BGM.el.volume=BGM.v;if(BGM.v<=0&&BGM.want===0&&!BGM.el.paused)BGM.el.pause();}
 function auInit(){
   if(AU.ctx)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
   try{AU.ctx=new C();}catch(e){return;}
@@ -645,7 +648,7 @@ function buildMap(){
 }
 /* ============ SCENES ============ */
 const S={};let scene=null,sceneName='';
-function setScene(n,a){scene=S[n];sceneName=n;st=0;parts=[];scene.enter&&scene.enter(a||{});}
+function setScene(n,a){if(n==='title'&&BGM.el&&!BGM.gameBad&&BGM.src!==CFG.music){bgmSrc(CFG.music,0);if(BGM.ok)bgmPlay();}scene=S[n];sceneName=n;st=0;parts=[];scene.enter&&scene.enter(a||{});}
 let trans=null;
 function go(n,a){if(trans)return;trans={t:0,ph:0,n,a};}
 function updTrans(dt){if(!trans)return;trans.t+=dt;if(trans.ph===0&&trans.t>=.35){setScene(trans.n,trans.a);trans.ph=1;trans.t=0;}else if(trans.ph===1&&trans.t>=.35)trans=null;}
@@ -1585,7 +1588,7 @@ S.night={
     if(t>10.4)this.once('merge',()=>{SFX.reveal();for(let i=0;i<30;i++){const a=i/30*Math.PI*2;addP({x:90,y:NFLOOR-46,vx:Math.cos(a)*rnd(30,70),vy:Math.sin(a)*rnd(30,70),drag:.93,life:1,size:2,col:pick(['#fff','#ffd34d','#ff9ec2']),fade:true});}});
     if(t>16.9)this.once('gift',()=>{SFX.ding();for(let i=0;i<8;i++)addP({kind:'heart',x:90+rnd(-20,20),y:NFLOOR-60,vx:rnd(-12,12),vy:rnd(-40,-20),life:1.6,fade:true});});
     if(t>NFADE)this.once('fade',()=>{BGM.want=.25;});
-    if(t>NCRED&&this.ph==='cine'){this.ph='credits';parts=[];if(BGM.el&&BGM.ok){try{BGM.el.currentTime=CFG.musicCredits;}catch(_){}}BGM.want=1;}
+    if(t>NCRED&&this.ph==='cine'){this.ph='credits';parts=[];if(BGM.el){bgmSrc(CFG.creditsMusic,CFG.musicCredits);if(BGM.ok)bgmPlay();}BGM.want=1;}
     if(this.ph==='credits'){if(this.sc<this.scMax)this.sc=Math.min(this.scMax,this.sc+dt*(ptr.down?330:54));else this.endT+=dt;return;}
     if(t>14.5){this.lanT-=dt;if(this.lanT<=0&&this.lan.length<16){this.lanT=rnd(.3,.8);this.lan.push({x:rnd(-OX+8,CW+OX-8),y:210,sp:rnd(7,13),ph:rnd(0,6)});}}
     for(const l of this.lan){l.y-=l.sp*dt;l.x+=Math.sin(T_*.8+l.ph)*4*dt;}this.lan=this.lan.filter(l=>l.y>-10);
