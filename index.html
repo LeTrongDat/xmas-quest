@@ -1617,7 +1617,7 @@ S.night={
     if(t>10.4)this.once('merge',()=>{SFX.reveal();for(let i=0;i<30;i++){const a=i/30*Math.PI*2;addP({x:90,y:NFLOOR-46,vx:Math.cos(a)*rnd(30,70),vy:Math.sin(a)*rnd(30,70),drag:.93,life:1,size:2,col:pick(['#fff','#ffd34d','#ff9ec2']),fade:true});}});
     if(t>16.9)this.once('gift',()=>{SFX.ding();for(let i=0;i<8;i++)addP({kind:'heart',x:90+rnd(-20,20),y:NFLOOR-60,vx:rnd(-12,12),vy:rnd(-40,-20),life:1.6,fade:true});});
     if(t>25.8)this.once('close',()=>{for(let i=0;i<6;i++)addP({kind:'heart',x:90+rnd(-10,10),y:NFLOOR-70,vx:rnd(-10,10),vy:rnd(-35,-18),life:1.8,fade:true});});
-    if(t>NCRED&&this.ph==='cine'){this.ph='credits';parts=[];BGM.want=0;}
+    if(t>NCRED&&this.ph==='cine'){this.ph='credits';parts=[];if(BGM.el){bgmSrc(CFG.creditsMusic,CFG.musicCredits);bgmPlay();}BGM.want=1;}
     if(this.ph==='credits'){if(this.sc<this.scMax)this.sc=Math.min(this.scMax,this.sc+dt*(ptr.down?330:54));else this.endT+=dt;return;}
     if(t>14.5){this.lanT-=dt;if(this.lanT<=0&&this.lan.length<16){this.lanT=rnd(.3,.8);this.lan.push({x:rnd(-OX+8,CW+OX-8),y:210,sp:rnd(7,13),ph:rnd(0,6)});}}
     for(const l of this.lan){l.y-=l.sp*dt;l.x+=Math.sin(T_*.8+l.ph)*4*dt;}this.lan=this.lan.filter(l=>l.y>-10);
