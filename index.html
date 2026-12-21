@@ -23,7 +23,7 @@ canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges;touch
 /* ============ CONFIG: change these later ============ */
 const CFG={ date:'25/12', time:'19:00', messageLink:'',
   place:'Bí mật, đi rồi biết~', music:'music.m4a', musicCredits:73,
-  credit:'Boi', song:'' };
+  credit:'DAT LE', song:'' };
 
 /* ============ CANVAS ============ */
 let W=180,OX=0,needRebuild=false;const H=320,CW=180;
@@ -1514,7 +1514,7 @@ function creditList(){const me=CFG.credit,L=[
   ['role','BỐI CẢNH',['Phố Hàng Mã','Phố Tạ Hiện','Hồ Tây','Hồ Gươm','Nhà Thờ Lớn']]];
   if(CFG.song)L.push(['role','NHẠC',[CFG.song]]);
   L.push(['gap',18],['note','Không có diễn viên nào bị hại'],['note','trong quá trình làm phim'],['note','(trừ muỗi)'],['gap',90],['end']);
-  const H_={title:30,sub:16,gap:0,head:22,cast:56,boys:96,note:14,end:0};let y=0;
+  const H_={title:30,sub:16,gap:0,head:22,cast:56,boys:110,note:14,end:0};let y=0;
   for(const it of L){it.y=y;y+=it[0]==='gap'?it[1]:it[0]==='role'?16+it[2].length*13+12:H_[it[0]];}
   return L;}
 function drawCredits(L,sc){
@@ -1525,7 +1525,7 @@ function drawCredits(L,sc){
     else if(k==='head')TP(it[1],CW/2,y+6,8,'#ffd34d','center',null);
     else if(k==='cast'){const p=PERS.find(q=>q.id===it[1]);drawSpr(SPR.gf[p.id].i,CW/2-44,y+50,1);TP(it[2],CW/2-24,y+20,8,shade(p.col,.35),'left',null);T(it[3],CW/2-24,y+34,13,'#fff','left');}
     else if(k==='boys'){Object.keys(BOYFIT).filter(f=>f!=='date').forEach((f,i)=>drawSpr(SPR.boyFit[f].idle,CW/2-56+i*28,y+50,1));
-      TP('BOI',CW/2,y+62,8,'#9fd8ff','center',null);T('Cứu Hỏa · Đầu Bếp · Trợ Giảng',CW/2,y+75,12,'#c9c4da');T('Diệt Muỗi · PT',CW/2,y+87,12,'#c9c4da');}
+      TP('BOI',CW/2,y+62,8,'#9fd8ff','center',null);T('Cứu Hỏa · Đầu Bếp · Trợ Giảng',CW/2,y+75,12,'#c9c4da');T('Diệt Muỗi · PT',CW/2,y+87,12,'#c9c4da');T(CFG.credit+' (vai chính mình)',CW/2,y+101,13,'#fff');}
     else if(k==='note')T(it[1],CW/2,y+6,12,'#8a84a0');
     else if(k==='end'){snowText('THE END',CW/2,y,20,'#ffffff','#c9d2ff');wrap('Thanks for enjoying this stupid thing.',W-24,13).forEach((l,i)=>T(l,CW/2,y+32+i*13,13,'#c9c4da'));}}
 }
