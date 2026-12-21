@@ -746,7 +746,7 @@ function drawProfile(d,o){
   const myst=!!o.myst,hid=myst||!!o.lock,col=myst?'#5a1426':o.lock?shade(d.col,-.55):d.col;
   panel(14,20,152,18,'#3a3d4a','#121318','#4a4d5c');R(18,22,144,14,'#121318');
   R(9,24,6,10,P.out);R(10,25,4,8,'#8a9490');R(165,24,6,10,P.out);R(166,25,4,8,'#8a9490');
-  TP(myst?'?':d.name,90,29.5,8,myst?'#ffd34d':o.lock?'#8a84a0':shade(d.col,.25),'center',null);
+  TP(myst?'????':o.lock?'EM ?':d.name,90,29.5,8,myst?'#ffd34d':o.lock?'#8a84a0':shade(d.col,.25),'center',null);
   panel(14,42,152,102,'#9aa5a1');R(18,46,144,94,P.out);R(19,47,142,92,col);
   ctx.globalAlpha=.12;for(let y=49;y<139;y+=6)for(let x=21+(((y-49)/6)%2?3:0);x<161;x+=6)R(x,y,1,1,'#fff');ctx.globalAlpha=1;
   ctx.save();ctx.beginPath();ctx.rect(19,47,142,92);ctx.clip();o.drawChar();ctx.restore();
@@ -822,7 +822,7 @@ S.select={
     if(lk){B.label='CHƯA MỞ KHÓA';B.col='#6b6280';B.dark='#4a4458';}
     else{B.col='#e8312f';B.dark='#9e1b1b';B.label=d.mystery&&this.rev<0?'LẬT THẺ':DONE.has(d.id)?'CHƠI LẠI':'CHỌN EM!';}
     btn(B);
-    T(lk?(d.mystery?'hoàn thành cả 4 Em để mở':'hoàn thành '+PERS[this.i-1].name.toLowerCase()+' để mở'):'vuốt hoặc chạm mũi tên',CW/2,307,12,lk?'#ffd34d':'#8a8fa3');
+    T(lk?(d.mystery?'hoàn thành cả 4 Em để mở':(unlocked(this.i-1)?'hoàn thành '+PERS[this.i-1].name.toLowerCase()+' để mở':'hoàn thành các Em trước để mở')):'vuốt hoặc chạm mũi tên',CW/2,307,12,lk?'#ffd34d':'#8a8fa3');
   },
   move(k){this.i=(this.i+k+PERS.length)%PERS.length;this.slide=k*50;this.rev=-1;SFX.blip();},
   down(x,y){this.sw={x,y};},
@@ -1484,7 +1484,7 @@ S.end={
     ctx.restore();
     if(rt<=0)return;
     ribbon(cx,cy-4,'ĐÃ MỞ KHÓA');
-    TP(fin?'???':nx.name,cx,cy+h+13,8,fin?'#ffd34d':shade(nx.col,.4),'center');
+    TP(fin?'????':nx.name,cx,cy+h+13,8,fin?'#ffd34d':shade(nx.col,.4),'center');
     T(fin?'Bản cuối cùng... coi chừng bỏng!':'Một hành trình mới đang chờ!',cx,cy+h+28,12,'#c9c4da','center');
     PERS.forEach((p,i)=>{const sx=cx-53+i*22,sy=cy+h+40,dn=DONE.has(p.id),isNew=i===this.idx+1,pul=isNew&&Math.sin(T_*6)>0;
       R(sx-1,sy-1,20,20,pul?'#ffd34d':P.out);R(sx,sy,18,18,dn?'#2b5aa8':'#2a2440');R(sx+1,sy+1,16,16,dn?'#0e1a3a':'#1a1530');
